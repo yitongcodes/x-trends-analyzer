@@ -1,0 +1,83 @@
+{
+  "code": 200,
+  "msg": "success",
+  "result": {
+    "list": [
+      {
+        "hotword": "AI large model breakthrough",
+        "hotwordnum": "5678901",
+        "hottag": "hot"
+      },
+      {
+        "hotword": "Spring Festival box office pre-sales exceed 100 million",
+        "hotwordnum": "variety 4567890",
+        "hottag": "new"
+      },
+      {
+        "hotword": "New healthy eating trends",
+        "hotwordnum": "3456789",
+        "hottag": ""
+      },
+      {
+        "hotword": "Winter skiing craze",
+        "hotwordnum": "2987654",
+        "hottag": "hot"
+      },
+      {
+        "hotword": "Eco-friendly plastic reduction campaign",
+        "hotwordnum": "2765432",
+        "hottag": "new"
+      },
+      {
+        "hotword": "Gen Z reshaping workplace culture",
+        "hotwordnum": "2654321",
+        "hottag": ""
+      },
+      {
+        "hotword": "Traditional Chinese fashion goes mainstream",
+        "hotwordnum": "2345678",
+        "hottag": "hot"
+      },
+      {
+        "hotword": "Pet economy heating up",
+        "hotwordnum": "2123456",
+        "hottag": ""
+      },
+      {
+        "hotword": "New energy vehicle price cuts",
+        "hotwordnum": "1987654",
+        "hottag": "new"
+      },
+      {
+        "hotword": "Gen Z consumer mindset",
+        "hotwordnum": "1876543",
+        "hottag": ""
+      },
+      {
+        "hotword": "Immersive mystery game new formats",
+        "hotwordnum": "drama 1765432",
+        "hottag": "recommended"
+      },
+      {
+        "hotword": "Work-from-home productivity gadgets",
+        "hotwordnum": "1654321",
+        "hottag": ""
+      },
+      {
+        "hotword": "Coffee culture rising",
+        "hotwordnum": "1543210",
+        "hottag": "hot"
+      },
+      {
+        "hotword": "Esports tournament fever",
+        "hotwordnum": "gala 1432109",
+        "hottag": "new"
+      },
+      {
+        "hotword": "Domestic brands on the rise",
+        "hotwordnum": "1321098",
+        "hottag": "recommended"
+      }
+    ]
+  }
+}

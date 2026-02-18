@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Trends Creative Product Analysis Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* Controls */
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .controls input, .controls select, .controls button {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .controls input:focus, .controls select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .controls button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        /* Section Headers */
+        .section-header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .section-header h2 {
+            color: #2c3e50;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header p {
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+
+        /* Product Cards Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Product Card Base */
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        /* Tier-specific styling */
+        .score-tier-excellent {
+            border-left: 5px solid #FFD700;
+            background: linear-gradient(to right, #fff9e6 0%, white 100%);
+        }
+
+        .score-tier-good {
+            border-left: 5px solid #4A90E2;
+            background: linear-gradient(to right, #e6f2ff 0%, white 100%);
+        }
+
+        .score-tier-other {
+            border-left: 5px solid #95A5A6;
+        }
+
+        /* Trend Info */
+        .trend-info {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .trend-info h3 {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .trend-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-rank {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .badge-volume {
+            background: #e67e22;
+            color: white;
+        }
+
+        .badge-location {
+            background: #27ae60;
+            color: white;
+        }
+
+        /* Product Concept */
+        .product-concept h4 {
+            color: #34495e;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .total-score {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-badge {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .score-badge-excellent {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+        }
+
+        .score-badge-good {
+            background: linear-gradient(135deg, #4A90E2, #50C8E8);
+            color: white;
+        }
+
+        .score-badge-other {
+            background: #95A5A6;
+            color: white;
+        }
+
+        /* Details */
+        .details {
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .details p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .details strong {
+            color: #2c3e50;
+            display: inline-block;
+            min-width: 130px;
+        }
+
+        /* Score Breakdown */
+        .score-breakdown {
+            margin: 20px 0;
+        }
+
+        .score-breakdown h5 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .score-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .score-bar span:first-child {
+            min-width: 130px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .score-bar progress {
+            flex: 1;
+            height: 20px;
+            border-radius: 10px;
+        }
+
+        progress {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        progress::-webkit-progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        progress::-webkit-progress-value {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .score-bar span:last-child {
+            min-width: 50px;
+            text-align: right;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Analysis */
+        .analysis {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f7ff;
+            border-left: 4px solid #4A90E2;
+            border-radius: 5px;
+        }
+
+        .analysis h5 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .analysis p {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        /* Research Summary */
+        .research-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff8f0;
+            border-radius: 10px;
+        }
+
+        .research-summary h5 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .research-summary ul {
+            list-style: none;
+        }
+
+        .research-summary li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #555;
+        }
+
+        .research-summary li:before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .footer p {
+            color: #7f8c8d;
+            margin: 10px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .controls input, .controls select, .controls button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>X Trends Creative Product Analysis Report</h1>
+            <p class="subtitle">Powered by Apify X Trends Scraper + Claude Code</p>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="number">15</div>
+                    <div class="label">Trends Analyzed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">23</div>
+                    <div class="label">Product Ideas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">72.5</div>
+                    <div class="label">Average Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">5</div>
+                    <div class="label">Outstanding Products</div>
+                </div>
+            </div>
+            <p style="margin-top: 20px; color: #7f8c8d;">Location: Worldwide | Generated: 2026-02-17 14:30:00</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <input type="text" id="searchBox" placeholder="Search keywords...">
+            <select id="tierFilter">
+                <option value="all">All Tiers</option>
+                <option value="excellent">Outstanding (>=80)</option>
+                <option value="good">Good (60-79)</option>
+                <option value="other">Other (&lt;60)</option>
+            </select>
+            <select id="sortBy">
+                <option value="score-desc">Score: High to Low</option>
+                <option value="score-asc">Score: Low to High</option>
+                <option value="rank">Trending Rank</option>
+            </select>
+            <button onclick="resetFilters()">Reset Filters</button>
+        </div>
+
+        <!-- Outstanding Products Section -->
+        <div class="section-header">
+            <h2>Outstanding Products (Score >= 80)</h2>
+            <p>These products have high market potential — priority development recommended</p>
+        </div>
+
+        <div class="products-grid">
+            <!-- Example Outstanding Product Card -->
+            <div class="product-card score-tier-excellent">
+                <div class="trend-info">
+                    <h3>#AIBreakthrough</h3>
+                    <div class="trend-badges">
+                        <span class="badge badge-rank">Rank: #1</span>
+                        <span class="badge badge-volume">Volume: 892K</span>
+                        <span class="badge badge-location">Worldwide</span>
+                    </div>
+                </div>
+
+                <div class="product-concept">
+                    <h4>AI Prompt Journal</h4>
+                    <div class="score-display">
+                        <div class="total-score">85</div>
+                        <div class="score-badge score-badge-excellent">Outstanding</div>
+                    </div>
+
+                    <div class="details">
+                        <p><strong>Market Category:</strong> Stationery & Office</p>
+                        <p><strong>Target Audience:</strong> Tech enthusiasts, content creators, students aged 18-35</p>
+                        <p><strong>Product Description:</strong> A creative notebook with AI-themed cover design and laser-etched holographic finish. Inside pages feature AI prompt templates, brainstorming frameworks, and thought-mapping layouts for capturing AI-inspired ideas.</p>
+                        <p><strong>Manufacturing Details:</strong> Offset printing + foil stamping, MOQ 500 units, unit cost $4-6, lead time 15 days</p>
+                    </div>
+
+                    <div class="score-breakdown">
+                        <h5>Score Details</h5>
+                        <div class="score-bar">
+                            <span>Dev. Potential</span>
+                            <progress value="35" max="40"></progress>
+                            <span>35/40</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Interest Level</span>
+                            <progress value="17" max="20"></progress>
+                            <span>17/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Practical Utility</span>
+                            <progress value="18" max="20"></progress>
+                            <span>18/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Production Ease</span>
+                            <progress value="15" max="20"></progress>
+                            <span>15/20</span>
+                        </div>
+                    </div>
+
+                    <div class="analysis">
+                        <h5>Score Analysis</h5>
+                        <p>AI topics continue to trend globally with a large and engaged target audience. The product combines practicality with collectible appeal, making it suitable for promotion on Instagram, TikTok, and YouTube. Manufacturing processes are mature with controllable costs and strong profit margins. Consider limited edition and collaboration variants to increase scarcity value.</p>
+                    </div>
+                </div>
+
+                <div class="research-summary">
+                    <h5>Background Research</h5>
+                    <ul>
+                        <li><strong>Social Media:</strong> Over 890K posts discussing AI breakthroughs; high engagement from tech communities, developers, and creators</li>
+                        <li><strong>News Background:</strong> Multiple major AI announcements from leading companies; sustained media coverage driving ongoing interest</li>
+                        <li><strong>User Insights:</strong> Users seek ways to express their interest in AI through lifestyle products; willingness to pay premium for well-designed stationery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Good Products Section -->
+        <div class="section-header">
+            <h2>Good Products (Score 60-79)</h2>
+            <p>These products have market potential — worth considering for development</p>
+        </div>
+
+        <div class="products-grid">
+            <!-- Example Good Product Card -->
+            <div class="product-card score-tier-good">
+                <div class="trend-info">
+                    <h3>#SustainableFashion</h3>
+                    <div class="trend-badges">
+                        <span class="badge badge-rank">Rank: #7</span>
+                        <span class="badge badge-volume">Volume: 356K</span>
+                        <span class="badge badge-location">Worldwide</span>
+                    </div>
+                </div>
+
+                <div class="product-concept">
+                    <h4>Eco Tote Bag Collection</h4>
+                    <div class="score-display">
+                        <div class="total-score">71</div>
+                        <div class="score-badge score-badge-good">Good</div>
+                    </div>
+
+                    <div class="details">
+                        <p><strong>Market Category:</strong> Lifestyle Accessories</p>
+                        <p><strong>Target Audience:</strong> Eco-conscious consumers aged 22-40, urban professionals</p>
+                        <p><strong>Product Description:</strong> Minimalist tote bags made from organic cotton or recycled materials, featuring bold typographic designs inspired by sustainability messaging. Multiple colorways with screen-printed environmental slogans.</p>
+                        <p><strong>Manufacturing Details:</strong> Screen printing on organic cotton canvas, MOQ 100 units, unit cost $5-8, lead time 10 days</p>
+                    </div>
+
+                    <div class="score-breakdown">
+                        <h5>Score Details</h5>
+                        <div class="score-bar">
+                            <span>Dev. Potential</span>
+                            <progress value="28" max="40"></progress>
+                            <span>28/40</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Interest Level</span>
+                            <progress value="15" max="20"></progress>
+                            <span>15/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Practical Utility</span>
+                            <progress value="16" max="20"></progress>
+                            <span>16/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Production Ease</span>
+                            <progress value="12" max="20"></progress>
+                            <span>12/20</span>
+                        </div>
+                    </div>
+
+                    <div class="analysis">
+                        <h5>Score Analysis</h5>
+                        <p>Sustainable fashion is a growing category with strong consumer demand. The product is highly practical with broad appeal. However, the market is competitive with many existing eco-friendly tote options. Differentiation through unique design language and authentic sustainability messaging is key to success.</p>
+                    </div>
+                </div>
+
+                <div class="research-summary">
+                    <h5>Background Research</h5>
+                    <ul>
+                        <li><strong>Social Media:</strong> Strong engagement from sustainability communities; brands sharing eco-initiatives driving conversation</li>
+                        <li><strong>News Background:</strong> Growing awareness around fast fashion impact; regulatory changes driving consumer interest in sustainable alternatives</li>
+                        <li><strong>User Insights:</strong> Consumers willing to pay 20-30% premium for genuinely sustainable products; authenticity and transparency are critical purchasing factors</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Products Section -->
+        <div class="section-header">
+            <h2>Other Products (Score &lt; 60)</h2>
+            <p>These products need further optimization or market observation</p>
+        </div>
+
+        <div class="products-grid">
+            <!-- Example Other Product Card -->
+            <div class="product-card score-tier-other">
+                <div class="trend-info">
+                    <h3>Crypto Rally</h3>
+                    <div class="trend-badges">
+                        <span class="badge badge-rank">Rank: #8</span>
+                        <span class="badge badge-volume">Volume: 334K</span>
+                        <span class="badge badge-location">Worldwide</span>
+                    </div>
+                </div>
+
+                <div class="product-concept">
+                    <h4>Crypto Meme Enamel Pin Set</h4>
+                    <div class="score-display">
+                        <div class="total-score">48</div>
+                        <div class="score-badge score-badge-other">Other</div>
+                    </div>
+
+                    <div class="details">
+                        <p><strong>Market Category:</strong> Fashion Accessories</p>
+                        <p><strong>Target Audience:</strong> Crypto enthusiasts, fintech community, aged 20-35</p>
+                        <p><strong>Product Description:</strong> Enamel pin set featuring popular crypto meme characters (e.g., DOGE, various coin logos), suitable for bags, jackets, and lanyards. Collectible set of 5 pins.</p>
+                        <p><strong>Manufacturing Details:</strong> Die-cast enamel pins, MOQ 200 units per design, unit cost $2-3 per pin, lead time 20 days</p>
+                    </div>
+
+                    <div class="score-breakdown">
+                        <h5>Score Details</h5>
+                        <div class="score-bar">
+                            <span>Dev. Potential</span>
+                            <progress value="13" max="40"></progress>
+                            <span>13/40</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Interest Level</span>
+                            <progress value="14" max="20"></progress>
+                            <span>14/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Practical Utility</span>
+                            <progress value="9" max="20"></progress>
+                            <span>9/20</span>
+                        </div>
+                        <div class="score-bar">
+                            <span>Production Ease</span>
+                            <progress value="12" max="20"></progress>
+                            <span>12/20</span>
+                        </div>
+                    </div>
+
+                    <div class="analysis">
+                        <h5>Score Analysis</h5>
+                        <p>Crypto trend is highly volatile and closely tied to market sentiment. Products based on specific coin rallies tend to have short viability windows. While the niche audience is enthusiastic, the broader market is limited. Consider pivoting to evergreen crypto/fintech themes rather than specific market events for better long-term potential.</p>
+                    </div>
+                </div>
+
+                <div class="research-summary">
+                    <h5>Background Research</h5>
+                    <ul>
+                        <li><strong>Social Media:</strong> High discussion volume but largely speculative; sentiment shifts rapidly with market movements</li>
+                        <li><strong>News Background:</strong> Market rally driven by institutional activity; trend likely to be short-lived</li>
+                        <li><strong>User Insights:</strong> Core crypto community buys branded merchandise but general market interest is limited</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <h3>Disclaimer & Recommendations</h3>
+            <p>This report is generated based on X (Twitter) trending data and AI analysis. Scores are for reference only. Trending topics change rapidly — conduct in-depth market research before production.</p>
+            <p>Product idea development must consider intellectual property, production qualifications, and market compliance factors.</p>
+            <p style="margin-top: 20px; font-size: 0.9em; color: #95a5a6;">
+                Data Source: Apify X Trends Scraper (actor: 21oef9diXB9FMTRd9) | Tool: Claude Code X Trends Analyzer v2.0 | Generated: 2026-02-17
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+
+        // Tier filter
+        document.getElementById('tierFilter').addEventListener('change', function(e) {
+            const tier = e.target.value;
+            const cards = document.querySelectorAll('.product-card');
+
+            cards.forEach(card => {
+                if (tier === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = card.classList.contains(`score-tier-${tier}`) ? 'block' : 'none';
+                }
+            });
+        });
+
+        // Sort functionality
+        document.getElementById('sortBy').addEventListener('change', function(e) {
+            const sortBy = e.target.value;
+            const grids = document.querySelectorAll('.products-grid');
+
+            grids.forEach(grid => {
+                const cards = Array.from(grid.querySelectorAll('.product-card'));
+
+                cards.sort((a, b) => {
+                    if (sortBy === 'score-desc') {
+                        const scoreA = parseInt(a.querySelector('.total-score').textContent);
+                        const scoreB = parseInt(b.querySelector('.total-score').textContent);
+                        return scoreB - scoreA;
+                    } else if (sortBy === 'score-asc') {
+                        const scoreA = parseInt(a.querySelector('.total-score').textContent);
+                        const scoreB = parseInt(b.querySelector('.total-score').textContent);
+                        return scoreA - scoreB;
+                    } else if (sortBy === 'rank') {
+                        const rankA = parseInt(a.querySelector('.badge-rank').textContent.match(/\d+/)[0]);
+                        const rankB = parseInt(b.querySelector('.badge-rank').textContent.match(/\d+/)[0]);
+                        return rankA - rankB;
+                    }
+                });
+
+                cards.forEach(card => grid.appendChild(card));
+            });
+        });
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('tierFilter').value = 'all';
+            document.getElementById('sortBy').value = 'score-desc';
+
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => card.style.display = 'block');
+        }
+    </script>
+</body>
+</html>
