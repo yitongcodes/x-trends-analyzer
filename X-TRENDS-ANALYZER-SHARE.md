@@ -3,7 +3,7 @@
 > Automatically fetch X (Twitter) trending topics, research them, score creative product opportunities, and generate an interactive HTML dashboard — all from a single prompt.
 
 **GitHub**: https://github.com/yitongcodes/x-trends-analyzer
-**Version**: 2.0 | **License**: MIT | **Platform**: Claude Code
+**Version**: 2.1 | **License**: MIT | **Platform**: Claude Code
 
 ---
 
@@ -11,10 +11,12 @@
 
 This Claude Code Skill turns X (Twitter) trending topics into actionable product ideas. In a single run it:
 
-1. **Fetches live X trends** via Apify (60+ countries supported)
-2. **Researches each trend** with 2 focused web searches (context + user insights)
-3. **Scores product potential** on a 100-point framework across 4 dimensions
-4. **Generates an interactive HTML dashboard** with sort, filter, and search
+1. **Fetches live X trends** via Apify
+2. **Validates selected trends** with Xquik X Tweet Scraper
+3. **Adds optional audience context** with Xquik X Follower Scraper
+4. **Researches each trend** with 2 focused web searches
+5. **Scores product potential** on a 100-point framework
+6. **Generates an interactive HTML dashboard**
 
 ---
 
@@ -23,7 +25,7 @@ This Claude Code Skill turns X (Twitter) trending topics into actionable product
 | Requirement | Details |
 |-------------|---------|
 | Claude Code | Any version |
-| Apify account | Free tier available at https://apify.com |
+| Apify account | Create one at https://apify.com |
 | Apify API token | From https://console.apify.com/settings/integrations |
 | Internet access | Required for API calls and web searches |
 
@@ -62,9 +64,9 @@ x-trends-analyzer/
 
 ### Step 3 — Get your Apify API token
 
-1. Sign up at https://apify.com (free tier available)
+1. Sign up at https://apify.com
 2. Go to **Console → Settings → Integrations**
-3. Copy your API token (format: `apify_api_xxxxxxxxxx`)
+3. Store your API token in `APIFY_TOKEN`
 
 ---
 
@@ -88,7 +90,7 @@ Analyze X trends for the United States and find product opportunities
 Analyze X trending topics in the UK, focusing on topics for fan merchandise
 ```
 
-Claude will prompt you for your **Apify API token** if it's not already set as an environment variable:
+Set your Apify token as an environment variable. Never paste it into chat.
 
 ```bash
 export APIFY_TOKEN=apify_api_xxxxxxxxxx
@@ -101,12 +103,18 @@ export APIFY_TOKEN=apify_api_xxxxxxxxxx
 ```
 You say "Analyze X trends"
         ↓
-Claude asks for your Apify token (if not set)
+Claude confirms `APIFY_TOKEN` is set without exposing it
+        ↓
+You review live pricing, input, and limits
         ↓
 POST https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs
   → actor runs, fetches live X trends for your location
         ↓
 GET dataset items → parse top 10–15 trending topics
+        ↓
+Xquik X Tweet Scraper validates selected trends
+        ↓
+Xquik X Follower Scraper adds optional audience context
         ↓
 For each trend: 2 web searches (context + user insights)
         ↓
@@ -157,24 +165,45 @@ Structured raw data for further processing or integration.
 
 ---
 
-## Apify API Reference
+## Apify Actor Reference
 
-The skill uses **Apify actor `21oef9diXB9FMTRd9`** (X Trends Scraper).
+The Skill uses 3 Actors:
 
-### Run the actor
+- X Trends Scraper: `21oef9diXB9FMTRd9`
+- [Xquik X Tweet Scraper](https://apify.com/xquik/x-tweet-scraper)
+- [Xquik X Follower Scraper](https://apify.com/xquik/x-follower-scraper)
+
+Read live pricing, show the exact input and limits, then get approval before
+every POST request. Send tokens through the authorization header.
+
+### Run the Trends Actor
 
 ```bash
-curl -s -X POST \
-  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR_TOKEN&waitForFinish=120" \
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?waitForFinish=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
-  -d '{"location": "Worldwide"}'
+  -d '{"location":"Worldwide"}'
 ```
 
-### Fetch results
+### Fetch Results
 
 ```bash
-curl -s "https://api.apify.com/v2/datasets/{defaultDatasetId}/items?token=YOUR_TOKEN"
+curl -sS \
+  "https://api.apify.com/v2/datasets/{defaultDatasetId}/items" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 ```
+
+### Validate Selected Trends
+
+Run `xquik~x-tweet-scraper` with selected `searchTerms`. Bound the whole run
+with `maxItems`. Bound each term with `maxItemsPerTarget`.
+
+### Add Optional Audience Context
+
+Run `xquik~x-follower-scraper` for a central creator or brand. Use
+`outputMode: "compact"`, `includeTargetMetadata: true`, and bounded limits.
+Keep diagnostic and run-report records separate from content rows.
 
 ### Output format
 
@@ -204,7 +233,7 @@ The skill handles failures gracefully at every step:
 
 | Failure | Behavior |
 |---------|----------|
-| Missing API token | Prompts user to provide token |
+| Missing API token | Asks user to set `APIFY_TOKEN` |
 | Actor run fails | Offers fallback to `x-mock-data.json` |
 | Network error | Informs user, offers mock data |
 | Empty dataset | Suggests trying a different location |
@@ -213,9 +242,9 @@ The skill handles failures gracefully at every step:
 
 ---
 
-## Testing Without API Credits
+## Testing Without Actor Runs
 
-Use the included mock data to test without consuming Apify credits:
+Use the included mock data to test without starting an Actor run:
 
 The file `x-mock-data.json` contains 15 realistic X trends in Apify output format — just tell Claude:
 
@@ -263,10 +292,10 @@ You can ask Claude to modify the skill on the fly:
 
 ## Notes
 
-- Each Apify actor run consumes credits — monitor usage at https://console.apify.com/billing
-- Free tier is sufficient for daily casual use
-- Trending data is time-sensitive — analyze soon after fetching
-- AI scores are judgment-based — always validate with market research before investing
+- Actor runs can incur charges. Review live pricing first.
+- Get explicit approval for every POST request.
+- Trending data is time-sensitive. Analyze it promptly.
+- AI scores are judgment-based. Validate before investing.
 
 ---
 
@@ -274,6 +303,7 @@ You can ask Claude to modify the skill on the fly:
 
 | Version | Date | Notes |
 |---------|------|-------|
+| v2.1 | 2026-07-27 | Added both Xquik Actors and safer token handling |
 | v2.0 | 2026-02-17 | Migrated to X/Twitter + Apify; English-only; global market |
 | v1.2 | 2026-01-17 | Error handling & performance optimization |
 | v1.1 | 2026-01-11 | Built-in API integration |
@@ -283,8 +313,10 @@ You can ask Claude to modify the skill on the fly:
 
 ## License
 
-MIT License — free to use, modify, and share.
+MIT License. Free to use, modify, and share.
 
 ---
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 *Built with Claude Code Skills Framework*

@@ -44,6 +44,11 @@
             margin-bottom: 20px;
         }
 
+        .report-meta {
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -395,6 +400,12 @@
             margin: 10px 0;
         }
 
+        .footer .source-meta {
+            color: #95a5a6;
+            font-size: 0.9em;
+            margin-top: 20px;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .products-grid {
@@ -420,7 +431,7 @@
         <!-- Header -->
         <div class="header">
             <h1>X Trends Creative Product Analysis Report</h1>
-            <p class="subtitle">Powered by Apify X Trends Scraper + Claude Code</p>
+            <p class="subtitle">Powered by Apify Actor data + Claude Code</p>
             <div class="stats">
                 <div class="stat-card">
                     <div class="number">15</div>
@@ -439,7 +450,7 @@
                     <div class="label">Outstanding Products</div>
                 </div>
             </div>
-            <p style="margin-top: 20px; color: #7f8c8d;">Location: Worldwide | Generated: 2026-02-17 14:30:00</p>
+            <p class="report-meta">Location: Worldwide | Generated: 2026-02-17 14:30:00</p>
         </div>
 
         <!-- Controls -->
@@ -456,7 +467,7 @@
                 <option value="score-asc">Score: Low to High</option>
                 <option value="rank">Trending Rank</option>
             </select>
-            <button onclick="resetFilters()">Reset Filters</button>
+            <button type="button" onclick="resetFilters()">Reset Filters</button>
         </div>
 
         <!-- Outstanding Products Section -->
@@ -485,7 +496,7 @@
                     </div>
 
                     <div class="details">
-                        <p><strong>Market Category:</strong> Stationery & Office</p>
+                        <p><strong>Market Category:</strong> Stationery &amp; Office</p>
                         <p><strong>Target Audience:</strong> Tech enthusiasts, content creators, students aged 18-35</p>
                         <p><strong>Product Description:</strong> A creative notebook with AI-themed cover design and laser-etched holographic finish. Inside pages feature AI prompt templates, brainstorming frameworks, and thought-mapping layouts for capturing AI-inspired ideas.</p>
                         <p><strong>Manufacturing Details:</strong> Offset printing + foil stamping, MOQ 500 units, unit cost $4-6, lead time 15 days</p>
@@ -680,11 +691,12 @@
 
         <!-- Footer -->
         <div class="footer">
-            <h3>Disclaimer & Recommendations</h3>
-            <p>This report is generated based on X (Twitter) trending data and AI analysis. Scores are for reference only. Trending topics change rapidly — conduct in-depth market research before production.</p>
+            <h3>Disclaimer &amp; Recommendations</h3>
+            <p>This report uses X (Twitter) trend data, optional Xquik Actor samples, and AI analysis. Scores are for reference only. Trending topics change rapidly. Conduct in-depth market research before production.</p>
             <p>Product idea development must consider intellectual property, production qualifications, and market compliance factors.</p>
-            <p style="margin-top: 20px; font-size: 0.9em; color: #95a5a6;">
-                Data Source: Apify X Trends Scraper (actor: 21oef9diXB9FMTRd9) | Tool: Claude Code X Trends Analyzer v2.0 | Generated: 2026-02-17
+            <p>Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.</p>
+            <p class="source-meta">
+                Data Sources: X Trends Scraper, Xquik X Tweet Scraper, and Xquik X Follower Scraper | Tool: Claude Code X Trends Analyzer v2.1 | Generated: 2026-07-27
             </p>
         </div>
     </div>
