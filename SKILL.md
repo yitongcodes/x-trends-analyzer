@@ -1,6 +1,6 @@
 ---
 name: x-trends-analyzer
-description: Analyzes X (Twitter) trending topics and generates creative product ideas based on trending hashtags and keywords. Fetches real-time trending data via the Apify X Trends Scraper API, researches background information and user insights, evaluates product development potential using a 100-point scoring system, and creates an interactive HTML dashboard. Use when analyzing X/Twitter trends, identifying product opportunities from trending topics, or generating market-driven creative product concepts.
+description: Analyzes X (Twitter) trends and generates product ideas. Discovers trends with Apify, validates selected topics with Xquik X Tweet Scraper, adds optional audience context with Xquik X Follower Scraper, researches user needs, scores product potential, and creates an interactive HTML dashboard. Use when analyzing X trends, validating trending conversations, identifying audience context, or generating market-driven product concepts.
 ---
 
 # X Trends Analyzer
@@ -13,43 +13,56 @@ This skill helps you identify creative product opportunities from X (Twitter) tr
 
 ## Workflow
 
-### 1. Fetch X (Twitter) Trending Topics via Apify
+### 1. Discover X (Twitter) Trending Topics via Apify
 
 **Actor**: Apify X Trends Scraper (ID: `21oef9diXB9FMTRd9`)
 
-**Prerequisite**: The user must provide their Apify API token. Ask for it if not provided, or check for the `APIFY_TOKEN` environment variable.
+**Prerequisite**: Check whether `APIFY_TOKEN` is set. Never print it, paste it
+into chat, or place it in a URL.
+
+**Paid-run approval gate**:
+
+1. Open the Actor in Apify Console.
+2. Read its current pricing before every run.
+3. Show the user the Actor, input, limits, and expected charge.
+4. Get explicit approval before sending the POST request.
+5. Use mock data when the user does not approve.
 
 **Step 1: Run the Actor**
 
 ```bash
-curl -s -X POST "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR_APIFY_TOKEN&waitForFinish=120" \
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?waitForFinish=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
-  -d '{"location": "Worldwide"}'
+  -d '{"location":"Worldwide"}'
 ```
 
-- The `waitForFinish=120` parameter waits up to 120 seconds for the run to complete synchronously.
-- The `location` parameter can be set to "Worldwide", "United States", "United Kingdom", etc.
-- The response contains the `data.id` (run ID) and `data.defaultDatasetId`.
+- `waitForFinish=120` waits up to 120 seconds.
+- Set `location` to a value supported by the Actor.
+- Save `data.id` and `data.defaultDatasetId` from the response.
 
 **Step 2: Get the Dataset Items**
 
-Once the run succeeds (`data.status === "SUCCEEDED"`), fetch the results:
+After `data.status` becomes `SUCCEEDED`, fetch the results:
 
 ```bash
-curl -s "https://api.apify.com/v2/datasets/{defaultDatasetId}/items?token=YOUR_APIFY_TOKEN"
+curl -sS \
+  "https://api.apify.com/v2/datasets/{defaultDatasetId}/items" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 ```
 
-Replace `{defaultDatasetId}` with the value from `data.defaultDatasetId` in the run response.
+Replace `{defaultDatasetId}` with the returned dataset ID.
 
-**Alternative: If waitForFinish times out, poll manually**
+**Alternative: Poll a timed-out run**
 
 ```bash
-# Poll run status
-curl -s "https://api.apify.com/v2/actor-runs/{runId}?token=YOUR_APIFY_TOKEN"
-
-# Check data.status field: RUNNING, SUCCEEDED, FAILED, ABORTED, TIMED-OUT
-# Retry every 10 seconds until status is SUCCEEDED
+curl -sS \
+  "https://api.apify.com/v2/actor-runs/{runId}" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 ```
+
+Check `data.status`. Stop after 10 checks spaced 15 seconds apart.
 
 **API Response Processing**:
 
@@ -94,8 +107,9 @@ The Apify X Trends dataset returns an array of trending topic objects. Typical f
 If the Apify API call fails, follow this fallback strategy:
 
 1. **Missing API Token**:
-   - Inform user: "Apify API token required. Please provide your token from https://console.apify.com/settings/integrations"
-   - Do not proceed without a valid token
+   - Say: "Apify API token required. Set `APIFY_TOKEN` first."
+   - Link to https://console.apify.com/settings/integrations
+   - Never ask the user to paste the token into chat
 
 2. **Actor Run Fails (status: FAILED/ABORTED)**:
    - Log the error from the run response
@@ -119,7 +133,84 @@ If the Apify API call fails, follow this fallback strategy:
 - File path: `.claude/skills/x-trends-analyzer/x-mock-data.json` (or the path where this skill is installed)
 - This file contains 15 simulated X trending topics in the expected Apify output format
 
-### 2. Deep Research Each Trending Topic
+### 2. Validate Trends With Xquik Apify Actors
+
+Use Xquik Actors after trend discovery. Validate what people posted. Add
+audience context only when it helps the requested analysis.
+
+#### Validate Posts With X Tweet Scraper
+
+**Actor**: [X Tweet Scraper](https://apify.com/xquik/x-tweet-scraper)
+
+Inspect the current input schema before constructing a run:
+
+```bash
+curl -sS \
+  "https://api.apify.com/v2/actors/xquik~x-tweet-scraper/builds/default" \
+  | jq -r '.data.inputSchema' \
+  | jq .
+```
+
+After the paid-run approval gate, fetch a bounded validation sample:
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/actors/xquik~x-tweet-scraper/run-sync-get-dataset-items?timeout=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "searchTerms": ["#TrendOne", "#TrendTwo"],
+    "queryType": "Latest + Top",
+    "includeSearchTerms": true,
+    "maxItems": 25,
+    "maxItemsPerTarget": 5
+  }'
+```
+
+Replace the example terms with discovered trends. `maxItems` caps the whole
+run, not each term. Preserve `includeSearchTerms` to map posts to trends.
+Separate diagnostic and run-report records before analysis.
+
+#### Add Audience Context With X Follower Scraper
+
+**Actor**: [X Follower Scraper](https://apify.com/xquik/x-follower-scraper)
+
+Use this optional step for a creator or brand central to a trend. Inspect the
+current input schema first:
+
+```bash
+curl -sS \
+  "https://api.apify.com/v2/actors/xquik~x-follower-scraper/builds/default" \
+  | jq -r '.data.inputSchema' \
+  | jq .
+```
+
+After the paid-run approval gate, fetch a bounded audience sample:
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/actors/xquik~x-follower-scraper/run-sync-get-dataset-items?timeout=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "twitterHandles": ["creator"],
+    "relation": "followers",
+    "outputMode": "compact",
+    "includeTargetMetadata": true,
+    "dedupeMode": "merge",
+    "maxItems": 25,
+    "maxItemsPerTarget": 25
+  }'
+```
+
+Use target metadata for audience context. Separate diagnostic and run-report
+records before analysis. Do not treat a bounded sample as the full audience.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
+### 3. Deep Research Each Trending Topic
 
 For EACH trending topic, perform **2 focused web searches** to gather essential background:
 
@@ -171,7 +262,7 @@ From the 2 searches, gather:
    - Proceed with available data
    - Note limitation in dashboard with a warning indicator
 
-### 3. AI-Powered Product Ideation & Scoring
+### 4. AI-Powered Product Ideation & Scoring
 
 For each trending topic, analyze and generate creative product ideas using this scoring framework:
 
@@ -222,7 +313,7 @@ For each trend, generate 1-3 creative product concepts including:
 - Account for trend cycle timing
 - Evaluate both short-term trend exploitation and long-term product viability
 
-### 4. Generate Interactive HTML Dashboard
+### 5. Generate Interactive HTML Dashboard
 
 Create a comprehensive, visually appealing HTML dashboard with the following structure:
 
@@ -354,7 +445,7 @@ Include JavaScript for:
 - Skill version information
 ```
 
-### 5. File Output
+### 6. File Output
 
 Generate the following files:
 
@@ -418,20 +509,22 @@ or
 User: "Analyze X trends for the United States and find product opportunities"
 
 Claude:
-1. Checks for/requests Apify API token
-2. Calls Apify to run actor 21oef9diXB9FMTRd9 with specified location
-3. Waits for run to complete (up to 120 seconds)
-4. Fetches dataset items
-5. Parses the trending topics (top 10-15)
-6. For each topic:
+1. Checks whether `APIFY_TOKEN` is set without exposing it
+2. Shows the Trends Actor input, limits, and current pricing
+3. Gets explicit approval before starting the run
+4. Runs actor 21oef9diXB9FMTRd9 for the requested location
+5. Fetches and parses the top 10-15 trending topics
+6. Offers a bounded X Tweet Scraper validation sample
+7. Offers X Follower Scraper context when a key account matters
+8. For each topic:
    - Performs 2 focused web searches for background research
    - Handles search failures gracefully
    - Analyzes market potential and user needs
    - Generates creative product concepts
    - Calculates detailed scores
-7. Validates all generated data
-8. Generates interactive HTML dashboard
-9. Saves output files
+9. Validates all generated data
+10. Generates the interactive HTML dashboard
+11. Saves output files
 
 Output:
 - x-trends-analysis-2026-02-17.html
@@ -442,8 +535,9 @@ Output:
 
 **API Dependencies**:
 - Requires valid Apify API token
-- Apify actor runs consume credits; monitor usage at https://console.apify.com
+- Actor runs can incur charges; read live pricing and get approval first
 - Actor may have rate limits; avoid running too frequently
+- X Tweet Scraper and X Follower Scraper samples are deliberately bounded
 
 **Web Search Constraints**:
 - Search results quality depends on keyword specificity
@@ -475,7 +569,12 @@ Output:
 ## Quality Checklist
 
 Before finalizing output, verify:
-- [ ] Apify API token was obtained and run succeeded
+- [ ] `APIFY_TOKEN` stayed out of URLs, chat, logs, and output files
+- [ ] The user approved each Actor run after reviewing live pricing
+- [ ] Actor inputs and limits matched the current input schemas
+- [ ] X Tweet Scraper validated selected trends when approved
+- [ ] X Follower Scraper added audience context only when useful
+- [ ] Diagnostic and run-report records were separated from data rows
 - [ ] All trending topics have been researched (2 focused searches each)
 - [ ] Search failures handled gracefully with appropriate fallbacks
 - [ ] Every product concept includes all required fields
@@ -515,6 +614,10 @@ If time and context allow, consider adding:
 
 ## Version History
 
+- v2.1: Adds Xquik post validation and audience context
+  - Adds X Tweet Scraper and X Follower Scraper workflows
+  - Moves API tokens from URLs to authorization headers
+  - Adds explicit paid-run approval and bounded inputs
 - v2.0 (2026-02-17): Migration from Weibo to X (Twitter) + Apify integration
   - Replaced TianAPI Weibo trending with Apify X Trends Scraper (actor: 21oef9diXB9FMTRd9)
   - Updated all content to English-only
@@ -529,6 +632,8 @@ If time and context allow, consider adding:
 
 **X (Twitter) Trending Data**:
 - Apify Actor: https://console.apify.com/actors/21oef9diXB9FMTRd9
+- Xquik X Tweet Scraper: https://apify.com/xquik/x-tweet-scraper
+- Xquik X Follower Scraper: https://apify.com/xquik/x-follower-scraper
 - X Explore page: https://x.com/explore/tabs/trending
 - Apify Documentation: https://docs.apify.com/api/v2
 
@@ -547,5 +652,5 @@ If time and context allow, consider adding:
 
 **License**: MIT License - Free to use and modify
 **Author**: Claude Code Skills Framework
-**Last Updated**: 2026-02-17
-**Version**: 2.0
+**Last Updated**: 2026-07-27
+**Version**: 2.1

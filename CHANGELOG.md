@@ -1,5 +1,26 @@
 # Changelog - X Trends Analyzer Skill
 
+## v2.1 - 2026-07-27 - Xquik Actor Enrichment and Safer Authentication
+
+### Added
+
+- Added Xquik X Tweet Scraper for bounded trend validation
+- Added Xquik X Follower Scraper for optional audience context
+- Added current-schema checks before Xquik Actor runs
+- Added explicit approval before paid Actor runs
+- Added regression checks for Actor identifiers and safe examples
+
+### Improved
+
+- Moved Apify tokens from URLs to authorization headers
+- Removed instructions that exposed tokens through chat
+- Replaced volatile plan and credit claims with live-pricing checks
+- Documented whole-run and per-target limits
+- Separated diagnostic records from content analysis
+- Fixed invalid characters and inline styles in the dashboard example
+
+---
+
 ## v2.0 - 2026-02-17 - Migration to X (Twitter) + Apify Integration
 
 ### Major Changes

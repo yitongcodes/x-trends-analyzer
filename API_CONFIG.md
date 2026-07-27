@@ -8,19 +8,30 @@
 **Actor Console**: https://console.apify.com/actors/21oef9diXB9FMTRd9
 **API Docs**: https://docs.apify.com/api/v2
 
+### Xquik X Tweet Scraper
+
+**Actor**: https://apify.com/xquik/x-tweet-scraper
+**REST ID**: `xquik~x-tweet-scraper`
+
+### Xquik X Follower Scraper
+
+**Actor**: https://apify.com/xquik/x-follower-scraper
+**REST ID**: `xquik~x-follower-scraper`
+
 ### Getting Your API Token
 
 1. Sign up at https://apify.com
 2. Go to https://console.apify.com/settings/integrations
-3. Copy your default API token (format: `apify_api_xxxxxxxxxx`)
+3. Store the token in `APIFY_TOKEN`
+4. Never paste it into chat, logs, files, or URLs
 
 ### API Features
 
 - **Global Coverage**: Supports 60+ countries and major cities
 - **Location Targeting**: Specify country or city for localized trends
 - **Real-time Data**: Fetches current X (Twitter) trending topics
-- **Dataset Storage**: Results stored on Apify platform for 7 days by default
-- **Free Tier**: Available with limited monthly credits
+- **Post Validation**: Samples posts matching selected trends
+- **Audience Context**: Samples followers for relevant accounts
 
 ---
 
@@ -31,13 +42,15 @@
 Start a new actor run with your desired location:
 
 ```bash
-curl -s -X POST "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR_APIFY_TOKEN&waitForFinish=120" \
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?waitForFinish=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
-  -d '{"location": "Worldwide"}'
+  -d '{"location":"Worldwide"}'
 ```
 
 **Parameters**:
-- `token` (required): Your Apify API token
+- `Authorization` header (required): `Bearer ${APIFY_TOKEN}`
 - `waitForFinish` (optional): Seconds to wait for completion (max 300). Defaults to async if omitted.
 - Request body `location`: Location for trends (see Location Options below)
 
@@ -62,19 +75,25 @@ curl -s -X POST "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR
 Once the run status is `SUCCEEDED`, fetch results using the `defaultDatasetId`:
 
 ```bash
-curl -s "https://api.apify.com/v2/datasets/datasetId456/items?token=YOUR_APIFY_TOKEN"
+curl -sS \
+  "https://api.apify.com/v2/datasets/datasetId456/items" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 ```
 
 **Alternative**: Use the run ID directly to get items:
 ```bash
-curl -s "https://api.apify.com/v2/actor-runs/runId123/dataset/items?token=YOUR_APIFY_TOKEN"
+curl -sS \
+  "https://api.apify.com/v2/actor-runs/runId123/dataset/items" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 ```
 
 ### Step 3: Poll for Completion (if waitForFinish is not used)
 
 ```bash
 # Check run status
-curl -s "https://api.apify.com/v2/actor-runs/runId123?token=YOUR_APIFY_TOKEN"
+curl -sS \
+  "https://api.apify.com/v2/actor-runs/runId123" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}"
 
 # status values: READY, RUNNING, SUCCEEDED, FAILED, ABORTING, ABORTED, TIMING-OUT, TIMED-OUT
 # Poll every 10-15 seconds until status is SUCCEEDED
@@ -152,56 +171,122 @@ For a full list of supported locations, check the actor's input schema on Apify.
 
 ---
 
-## API Usage and Credits
+## Validate Selected Trends
 
-### Credit Consumption
+Before every POST request:
 
-- Each actor run consumes Apify compute units (credits)
-- Typical run: 1-3 minutes, consuming a small number of compute units
-- Monitor usage at: https://console.apify.com/billing
+1. Open the Actor's Apify page.
+2. Read the current pricing.
+3. Show the exact input and limits.
+4. Get explicit user approval.
+5. Do not run the Actor without approval.
 
-### Free Tier Limits
+Inspect X Tweet Scraper's current input schema:
 
-- Apify free tier includes limited monthly compute units
-- Sufficient for occasional daily analysis
-- Upgrade to a paid plan for higher frequency usage
+```bash
+curl -sS \
+  "https://api.apify.com/v2/actors/xquik~x-tweet-scraper/builds/default" \
+  | jq -r '.data.inputSchema' \
+  | jq .
+```
+
+After approval, validate selected trends with a bounded sample:
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/actors/xquik~x-tweet-scraper/run-sync-get-dataset-items?timeout=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "searchTerms": ["#TrendOne", "#TrendTwo"],
+    "queryType": "Latest + Top",
+    "includeSearchTerms": true,
+    "maxItems": 25,
+    "maxItemsPerTarget": 5
+  }'
+```
+
+`maxItems` caps the whole run. Replace the example terms with discovered
+trends. Separate diagnostic and run-report records before analysis.
+
+## Add Optional Audience Context
+
+Inspect X Follower Scraper's current input schema:
+
+```bash
+curl -sS \
+  "https://api.apify.com/v2/actors/xquik~x-follower-scraper/builds/default" \
+  | jq -r '.data.inputSchema' \
+  | jq .
+```
+
+After approval, sample followers for a relevant creator or brand:
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/actors/xquik~x-follower-scraper/run-sync-get-dataset-items?timeout=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "twitterHandles": ["creator"],
+    "relation": "followers",
+    "outputMode": "compact",
+    "includeTargetMetadata": true,
+    "dedupeMode": "merge",
+    "maxItems": 25,
+    "maxItemsPerTarget": 25
+  }'
+```
+
+Use target metadata for context. Never describe a sample as the full audience.
+Separate diagnostic and run-report records before analysis.
+
+---
+
+## API Usage and Charges
+
+### Run Approval
+
+- Actor runs can incur charges.
+- Actor pricing can change.
+- Read live pricing before each run.
+- Get explicit approval for the exact Actor, input, and limits.
 
 ### Recommendations
 
 - Limit analysis to top 10-15 topics per run to save time
 - Avoid running the actor more than a few times per day
+- Use `maxItems` and `maxItemsPerTarget` for Xquik Actors
 - Consider caching results if you need multiple analyses within minutes
 
 ---
 
 ## Updating the API Token
 
-If you need to update your token, either:
+Update the `APIFY_TOKEN` environment variable:
 
-1. Provide the new token when the skill prompts for it
-2. Update the `APIFY_TOKEN` environment variable:
-   ```bash
-   export APIFY_TOKEN=your_new_token
-   ```
-3. Or directly pass the token in your request to Claude:
-   ```
-   Analyze X trends using my Apify token: apify_api_xxxxx
-   ```
+```bash
+export APIFY_TOKEN=your_new_token
+```
+
+Do not send the token through chat or command arguments.
 
 ---
 
 ## API Endpoint Reference
 
-All endpoints use your API token as a query parameter.
+Send the token through the `Authorization` header.
 
 | Operation | Method | Endpoint |
 |-----------|--------|----------|
-| Run actor | POST | `https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=TOKEN` |
-| Get run status | GET | `https://api.apify.com/v2/actor-runs/{runId}?token=TOKEN` |
-| Get dataset items | GET | `https://api.apify.com/v2/datasets/{datasetId}/items?token=TOKEN` |
-| Get run dataset | GET | `https://api.apify.com/v2/actor-runs/{runId}/dataset/items?token=TOKEN` |
-| List runs | GET | `https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=TOKEN` |
-| Abort run | POST | `https://api.apify.com/v2/actor-runs/{runId}/abort?token=TOKEN` |
+| Run Trends Actor | POST | `https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs` |
+| Get run status | GET | `https://api.apify.com/v2/actor-runs/{runId}` |
+| Get dataset items | GET | `https://api.apify.com/v2/datasets/{datasetId}/items` |
+| Get run dataset | GET | `https://api.apify.com/v2/actor-runs/{runId}/dataset/items` |
+| Run X Tweet Scraper | POST | `https://api.apify.com/v2/actors/xquik~x-tweet-scraper/run-sync-get-dataset-items` |
+| Run X Follower Scraper | POST | `https://api.apify.com/v2/actors/xquik~x-follower-scraper/run-sync-get-dataset-items` |
 
 ---
 
@@ -211,11 +296,14 @@ All endpoints use your API token as a query parameter.
 
 ```bash
 # Run the actor and wait for completion
-curl -s -X POST \
-  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR_TOKEN&waitForFinish=120" \
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?waitForFinish=120" \
+  -H "Authorization: Bearer ${APIFY_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{"location": "United States"}'
 ```
+
+Run this command only after the paid-run approval gate.
 
 ### Expected Result
 
@@ -225,7 +313,7 @@ curl -s -X POST \
 
 ### Using Mock Data for Testing
 
-If you want to test without consuming API credits, use the mock data file:
+To test without starting an Actor run, use the mock data file:
 ```
 x-mock-data.json
 ```
@@ -248,11 +336,11 @@ This file contains 15 simulated X trending topics matching the expected Apify ou
 ### Issue 2: 402 Payment Required / Insufficient Credits
 
 **Possible Causes**:
-- Free tier credits exhausted
+- The Apify account cannot cover the requested run
 
 **Solutions**:
-1. Upgrade to a paid Apify plan
-2. Wait for monthly credit reset
+1. Review the Actor's live pricing
+2. Review the Apify account's billing status
 3. Use mock data for testing
 
 ### Issue 3: Actor Run Timeout
@@ -292,7 +380,9 @@ This file contains 15 simulated X trending topics matching the expected Apify ou
 
 ---
 
-**Last Updated**: 2026-02-17
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
+**Last Updated**: 2026-07-27
 **API Provider**: Apify
-**Actor ID**: 21oef9diXB9FMTRd9
-**Skill Version**: 2.0
+**Actor IDs**: `21oef9diXB9FMTRd9`, `xquik~x-tweet-scraper`, `xquik~x-follower-scraper`
+**Skill Version**: 2.1

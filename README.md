@@ -7,6 +7,8 @@ This is a Skill created for Claude Code to analyze X (Twitter) trending topics a
 ## Features
 
 - **Auto-fetch X Trends** - Retrieve real-time trending data via the Apify X Trends Scraper API
+- **Validate Trend Posts** - Sample matching posts with X Tweet Scraper
+- **Add Audience Context** - Sample relevant followers with X Follower Scraper
 - **Deep Background Research** - Use Web Search to gather social media, news context, and user insights
 - **AI-Powered Scoring** - 100-point scoring system evaluating product potential across 4 dimensions
 - **Creative Product Generation** - Automatically generate market category, product name, target audience, and detailed info
@@ -29,24 +31,28 @@ Place this folder in one of the following locations:
 - `~/.claude/skills/x-trends-analyzer/`
 - `<project-root>/.claude/skills/x-trends-analyzer/`
 
-### 2. Configure Your Apify API Token
+### 2. Configure Apify Safely
 
 **Required**: You need an Apify API token to fetch X trending topics.
 
-1. Sign up at https://apify.com (free tier available)
+1. Sign up at https://apify.com
 2. Go to https://console.apify.com/settings/integrations to find your API token
-3. Provide the token when the skill asks for it, or set it as an environment variable: `APIFY_TOKEN`
+3. Set the token as `APIFY_TOKEN`
+4. Never paste the token into chat or place it in a URL
 
-**Actor**: Apify X Trends Scraper (ID: `21oef9diXB9FMTRd9`)
-
-**API Call Pattern**:
 ```bash
-# Step 1: Run the actor
-POST https://api.apify.com/v2/acts/21oef9diXB9FMTRd9/runs?token=YOUR_TOKEN&waitForFinish=120
-
-# Step 2: Get dataset items
-GET https://api.apify.com/v2/datasets/{datasetId}/items?token=YOUR_TOKEN
+export APIFY_TOKEN=your_token_here
 ```
+
+The Skill uses these Actors:
+
+- Apify X Trends Scraper: `21oef9diXB9FMTRd9`
+- [Xquik X Tweet Scraper](https://apify.com/xquik/x-tweet-scraper)
+- [Xquik X Follower Scraper](https://apify.com/xquik/x-follower-scraper)
+
+Before any POST request, review the Actor's live pricing, input, and limits.
+Get explicit approval for that run. The Skill sends the token through the
+`Authorization` header.
 
 **Data Format** (typical Apify X Trends output):
 ```json
@@ -110,8 +116,11 @@ The generated HTML dashboard includes:
 ## Workflow
 
 ```
-User says "Analyze X trends" → Provide Apify API token → Run Apify actor 21oef9diXB9FMTRd9
-→ Fetch dataset items → Parse top 10-15 trending topics
+User says "Analyze X trends" → Confirm `APIFY_TOKEN` is set
+→ Review live pricing and approve the Trends Actor run
+→ Parse top 10-15 trending topics
+→ Optionally validate posts with Xquik X Tweet Scraper
+→ Optionally add audience context with Xquik X Follower Scraper
 → 2 web searches per trend → AI analysis generates product ideas
 → Calculate scores → Generate HTML Dashboard
 ```
@@ -140,23 +149,21 @@ Analyze X trending topics that could be turned into merchandise or fan products
 
 ## API Details
 
-**Provider**: Apify
-**Actor ID**: 21oef9diXB9FMTRd9
-**Actor Page**: https://console.apify.com/actors/21oef9diXB9FMTRd9
-**API Docs**: https://docs.apify.com/api/v2
-**Update Frequency**: On-demand (run the actor when needed)
-**Data Source**: X (Twitter) trending topics
+| Purpose | Actor | Identifier |
+|---------|-------|------------|
+| Discover trends | Apify X Trends Scraper | `21oef9diXB9FMTRd9` |
+| Validate posts | [Xquik X Tweet Scraper](https://apify.com/xquik/x-tweet-scraper) | `xquik~x-tweet-scraper` |
+| Add audience context | [Xquik X Follower Scraper](https://apify.com/xquik/x-follower-scraper) | `xquik~x-follower-scraper` |
 
-**API Features**:
-- Supports multiple locations (Worldwide, US, UK, and 60+ countries)
-- Returns trending hashtags/keywords with tweet volume
-- Supports run history and dataset storage on Apify platform
-- Apify free tier available for low-frequency usage
+Use the [Apify API documentation](https://docs.apify.com/api/v2) for endpoint
+contracts. Inspect each Actor's current input schema before a run.
 
 **Notes**:
-- Each actor run consumes Apify credits; monitor usage at https://console.apify.com
-- Free tier provides limited monthly credits; upgrade for higher frequency usage
-- API token is required for every run
+- Actor runs can incur charges.
+- Read live pricing and get approval before every POST request.
+- Bound Xquik samples with `maxItems` and `maxItemsPerTarget`.
+- `maxItems` caps the whole X Tweet Scraper run.
+- Keep diagnostic and run-report records out of content analysis.
 
 ## Advanced Features (Optional)
 
@@ -169,7 +176,7 @@ If you need more powerful functionality, ask Claude to add:
 
 ## Notes
 
-- **API Credits** - Be aware of Apify credit consumption per run
+- **Actor Charges** - Review live pricing before each run
 - **Data Freshness** - Trending data changes fast; analyze promptly
 - **Scoring Subjectivity** - Scores are AI-based judgments; human review is recommended
 - **Market Research** - Conduct thorough market research before actual production
@@ -196,8 +203,8 @@ If you need more powerful functionality, ask Claude to add:
 
 ## Version Info
 
-- **Version**: v2.0
-- **Updated**: 2026-02-17
+- **Version**: v2.1
+- **Updated**: 2026-07-27
 - **Previous Version**: v1.2 (Weibo Trends Analyzer)
 - **Compatibility**: Claude Code (all versions)
 - **License**: MIT License
@@ -209,5 +216,7 @@ If you have questions or suggestions:
 - Submit an Issue on GitHub
 
 ---
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 **Enjoy using this Skill to discover business opportunities in X trending topics!**

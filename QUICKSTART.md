@@ -24,16 +24,21 @@ If so, the Skill is correctly installed!
 
 **Required**: You need an Apify API token to collect X (Twitter) trending topics.
 
-1. Sign up at https://apify.com (free tier available)
+1. Sign up at https://apify.com
 2. Navigate to https://console.apify.com/settings/integrations
-3. Copy your API token — it looks like `apify_api_xxxxxxxxxx`
+3. Copy your API token
 
-You will provide this token when the skill prompts you, or set it as an environment variable:
+Set the token as an environment variable. Never paste it into chat.
+
 ```bash
 export APIFY_TOKEN=your_token_here
 ```
 
-**Actor being used**: X Trends Scraper (ID: `21oef9diXB9FMTRd9`)
+The Skill uses these Actors:
+
+- X Trends Scraper: `21oef9diXB9FMTRd9`
+- [Xquik X Tweet Scraper](https://apify.com/xquik/x-tweet-scraper)
+- [Xquik X Follower Scraper](https://apify.com/xquik/x-follower-scraper)
 
 ### Step 3: Invoke the Skill
 
@@ -55,20 +60,22 @@ Or specify a location:
 Analyze X trending topics for the United States
 ```
 
-### Step 4: Provide Your API Token (if prompted)
+### Step 4: Approve Each Actor Run
 
-Claude will ask for your Apify API token if it's not already set as an environment variable. Simply paste your token when asked.
+Claude will show the Actor, input, limits, and current pricing. Review them.
+Give explicit approval before each POST request.
 
 ### Step 5: Wait for Analysis to Complete
 
 Claude will automatically:
-1. Run the Apify actor to fetch X trending topics
-2. Wait for the actor run to complete
-3. Parse the trending data
-4. Perform 2 web searches per trending topic
-5. AI-analyze and generate product ideas
-6. Calculate scores (100-point system)
-7. Generate a visual HTML report
+1. Run the approved Trends Actor
+2. Parse the trending data
+3. Offer bounded X Tweet Scraper validation
+4. Offer X Follower Scraper context when useful
+5. Perform 2 web searches per trending topic
+6. Analyze and generate product ideas
+7. Calculate scores using the 100-point system
+8. Generate a visual HTML report
 
 ### Step 6: View the Results
 
@@ -151,9 +158,10 @@ The generated HTML report includes:
 ## Important Notes
 
 ### Apify API
-- Each actor run consumes Apify credits
-- Monitor your credit usage at https://console.apify.com
-- Free tier has limited monthly credits
+- Actor runs can incur charges
+- Review live pricing before each run
+- Approve the exact input and limits before each POST request
+- Bound Xquik samples with `maxItems` and `maxItemsPerTarget`
 
 ### Data Quality
 - Trending data is time-sensitive; analyze promptly
@@ -231,4 +239,6 @@ Having issues?
 
 ---
 
-**Happy exploring — discover business opportunities in X trending topics!**
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
+**Happy exploring. Discover business opportunities in X trending topics!**
